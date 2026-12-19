@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.PwmControl;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -27,22 +28,22 @@ public class QualsTeleOp extends OpMode {
     private static final PIDFCoefficients INTAKE_PIDF = new PIDFCoefficients(10.0, 0.0, 0.0, 12.5);
 
     // --- One-Shot Auto-Return Ball Pusher (servoKicker) ---
-    private static final double SERVOKICKER_REST = 0.41; // Buffered slightly off 0.41 hard stop
-    private static final double SERVOKICKER_MAX = 0.6; // Pushes ball up
+    private static final double SERVOKICKER_REST = 0.0; // Buffered slightly off 0.41 hard stop
+    private static final double SERVOKICKER_MAX = 0.25; // Pushes ball up
     private static final double PUSH_HOLD_SEC = 2; // Time spent at UP before returning to REST
     private static final double SERVOSTOPPED_REST = 0.2;
     private static final double SERVOSTOPPED_MAX = 0.8;
 
     private static final double SERVOFLOWERLEFT_REST = 0;
-    private static final double SERVOFLOWERLEFT_MAX = 1;
+    private static final double SERVOFLOWERLEFT_MAX = 0.8;
 
     private static final double SERVOFLOWERRIGHT_REST = 0;
-    private static final double SERVOFLOWERRIGHT_MAX = 1;
+    private static final double SERVOFLOWERRIGHT_MAX = 0.8;
 
     private boolean isKickerUp = false;
     private boolean lastXButton = false;
 
-    private boolean isFlowerUp = true;
+    private boolean isFlowerUp = false;
 
     private boolean isStopperUp = true;
 
@@ -104,9 +105,11 @@ public class QualsTeleOp extends OpMode {
         outtake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
         // Unlock full 500-2500 us PWM range for goBILDA 300° Dual Mode Servo & move to REST
-        servoKicker.setPwmRange(new PwmControl.PwmRange(500, 2500));
+        servoFlowerRight.setDirection(Servo.Direction.REVERSE);
         servoKicker.setPosition(SERVOKICKER_REST);
         servoStopper.setPosition(0.0);
+        servoFlowerLeft.setPosition(0.0);
+        servoFlowerRight.setPosition(0.0);
 
         telemetry.addData("Status", "PidDrive Ready (Square = Auto-Feed on servoKicker)");
         telemetry.update();
@@ -151,7 +154,7 @@ public class QualsTeleOp extends OpMode {
         }
 
         // 5. One-Shot Ball Pusher on servoKicker (Press Square / X to push up & auto-return)
-        if (gamepad1.bWasPressed()) {
+        if (gamepad1.aWasPressed()) {
             if (isKickerUp) {
                 servoKicker.setPosition(SERVOKICKER_MAX);
             } else if (!isKickerUp) {
@@ -160,17 +163,18 @@ public class QualsTeleOp extends OpMode {
             isKickerUp = !isKickerUp;
         }
 
-        if (gamepad1.yWasPressed() && isFlowerUp) {
-            servoFlowerLeft.setPosition(SERVOFLOWERLEFT_REST);
-            servoFlowerRight.setPosition(SERVOFLOWERRIGHT_REST);
+        if (gamepad1.yWasPressed()) {
+            if (isFlowerUp) {
+                servoFlowerLeft.setPosition(SERVOFLOWERLEFT_REST);
+                servoFlowerRight.setPosition(SERVOFLOWERRIGHT_REST);
+            } else if (!isFlowerUp) {
+                servoFlowerLeft.setPosition(SERVOFLOWERLEFT_MAX);
+                servoFlowerRight.setPosition(SERVOFLOWERRIGHT_MAX);
+            }
+            isFlowerUp = !isFlowerUp;
         }
 
-        if (gamepad1.yWasPressed() && !isFlowerUp) {
-            servoFlowerLeft.setPosition(SERVOFLOWERLEFT_MAX);
-            servoFlowerRight.setPosition(SERVOFLOWERRIGHT_MAX);
-        }
-
-        if (gamepad1.aWasPressed()) {
+        if (gamepad1.xWasPressed()) {
             if (isStopperUp) {
                 servoStopper.setPosition(SERVOSTOPPED_REST);
             } else {

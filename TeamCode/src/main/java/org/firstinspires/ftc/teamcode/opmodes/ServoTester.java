@@ -10,8 +10,8 @@ import com.qualcomm.robotcore.util.Range;
 @TeleOp(name = "ServoTester")
 public class ServoTester extends OpMode {
 
-    private ServoImplEx servo1;
-    private ServoImplEx servo2;
+    private ServoImplEx servoKicker;
+    private ServoImplEx servoStopper;
 
     // Start at midpoint (0.500 = 150 deg on a 300 deg servo)
     private double servo1Pos = 0.500;
@@ -26,16 +26,16 @@ public class ServoTester extends OpMode {
 
     @Override
     public void init() {
-        servo1 = hardwareMap.get(ServoImplEx.class, "servo1");
-        servo2 = hardwareMap.get(ServoImplEx.class, "servo2");
+        servoKicker = hardwareMap.get(ServoImplEx.class, "servoKicker");
+        servoStopper = hardwareMap.get(ServoImplEx.class, "servoStopper");
 
         // Unlock full 500-2500 us PWM range for goBILDA 300° Dual Mode Servos
-        servo1.setPwmRange(new PwmControl.PwmRange(500, 2500));
-        servo2.setPwmRange(new PwmControl.PwmRange(500, 2500));
+        servoKicker.setPwmRange(new PwmControl.PwmRange(500, 2500));
+        servoStopper.setPwmRange(new PwmControl.PwmRange(500, 2500));
 
         // Cut PWM power in init so nothing slams into the frame
-        servo1.setPwmDisable();
-        servo2.setPwmDisable();
+        servoKicker.setPwmDisable();
+        servoStopper.setPwmDisable();
 
         telemetry.addData("Status", "ServoTester Ready (Servos LIMP/SAFE)");
         telemetry.addData("Controls S2", "Triangle(Y)=Up | Circle(B)=Down | Square(X)=Kill PWM");
@@ -56,42 +56,42 @@ public class ServoTester extends OpMode {
 
         // --- SERVO 2 CONTROLS (Triangle / Circle / Square) ---
         if (gamepad1.x) {
-            servo2.setPwmDisable();
+            servoStopper.setPwmDisable();
             servo2Enabled = false;
         } else if (gamepad1.y) {
             if (!servo2Enabled) {
-                servo2.setPwmEnable();
+                servoStopper.setPwmEnable();
                 servo2Enabled = true;
             }
             servo2Pos = Range.clip(servo2Pos + (NUDGE_SPEED * dt), 0.0, 1.0);
-            servo2.setPosition(servo2Pos);
+            servoStopper.setPosition(servo2Pos);
         } else if (gamepad1.b) {
             if (!servo2Enabled) {
-                servo2.setPwmEnable();
+                servoStopper.setPwmEnable();
                 servo2Enabled = true;
             }
             servo2Pos = Range.clip(servo2Pos - (NUDGE_SPEED * dt), 0.0, 1.0);
-            servo2.setPosition(servo2Pos);
+            servoStopper.setPosition(servo2Pos);
         }
 
         // --- SERVO 1 CONTROLS (D-Pad Up / D-Pad Down / Cross) ---
         if (gamepad1.a) {
-            servo1.setPwmDisable();
+            servoKicker.setPwmDisable();
             servo1Enabled = false;
         } else if (gamepad1.dpad_up) {
             if (!servo1Enabled) {
-                servo1.setPwmEnable();
+                servoKicker.setPwmEnable();
                 servo1Enabled = true;
             }
             servo1Pos = Range.clip(servo1Pos + (NUDGE_SPEED * dt), 0.0, 1.0);
-            servo1.setPosition(servo1Pos);
+            servoKicker.setPosition(servo1Pos);
         } else if (gamepad1.dpad_down) {
             if (!servo1Enabled) {
-                servo1.setPwmEnable();
+                servoKicker.setPwmEnable();
                 servo1Enabled = true;
             }
             servo1Pos = Range.clip(servo1Pos - (NUDGE_SPEED * dt), 0.0, 1.0);
-            servo1.setPosition(servo1Pos);
+            servoKicker.setPosition(servo1Pos);
         }
 
         // --- TELEMETRY ---
