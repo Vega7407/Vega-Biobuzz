@@ -7,7 +7,6 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -19,17 +18,17 @@ public class QualsTeleOp extends OpMode {
     private DcMotorEx intake, outtake, turret;
     private ServoImplEx servoKicker, servoStopper, servoFlowerLeft, servoFlowerRight;
 
-    // --- Outtake (6000 RPM Yellow Jacket: 28 ticks/rev -> max ~2800 TPS) ---
+    // le bean
     private static final double OUTTAKE_TARGET_TPS = 1350;
     private static final PIDFCoefficients OUTTAKE_PIDF = new PIDFCoefficients(12.0, 0.0, 0.0, 12.8);
 
-    // --- Intake (1620 RPM Yellow Jacket: 103.8 ticks/rev -> max ~2800 TPS) ---
+    // -le take in
     private static final double INTAKE_TARGET_TPS = 2600.0;
     private static final PIDFCoefficients INTAKE_PIDF = new PIDFCoefficients(10.0, 0.0, 0.0, 12.5);
 
-    // --- One-Shot Auto-Return Ball Pusher (servoKicker) ---
-    private static final double SERVOKICKER_REST = 0.0; // Buffered slightly off 0.41 hard stop
-    private static final double SERVOKICKER_MAX = 0.25; // Pushes ball up
+    // servs
+    private static final double SERVOKICKER_REST = 0; //LOW
+    private static final double SERVOKICKER_MAX = 0.4; //HUGHHHH
     private static final double PUSH_HOLD_SEC = 2; // Time spent at UP before returning to REST
     private static final double SERVOSTOPPED_REST = 0.2;
     private static final double SERVOSTOPPED_MAX = 0.8;
@@ -106,8 +105,8 @@ public class QualsTeleOp extends OpMode {
 
         // Unlock full 500-2500 us PWM range for goBILDA 300° Dual Mode Servo & move to REST
         servoFlowerRight.setDirection(Servo.Direction.REVERSE);
-        servoKicker.setPosition(SERVOKICKER_REST);
-        servoStopper.setPosition(0.0);
+        //servoKicker.setPosition(SERVOKICKER_REST);
+        //servoStopper.setPosition(0.0);
         servoFlowerLeft.setPosition(0.0);
         servoFlowerRight.setPosition(0.0);
 
@@ -119,7 +118,7 @@ public class QualsTeleOp extends OpMode {
     public void loop() {
         // 1. Open-Loop Mecanum Drive (Strafe Inverted)
         double y = -gamepad1.left_stick_y;
-        double x = -gamepad1.left_stick_x; // Inverted strafing only
+        double x = gamepad1.left_stick_x; // Inverted strafing only
         double rx = gamepad1.right_stick_x;
 
         double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1.0);
@@ -143,6 +142,10 @@ public class QualsTeleOp extends OpMode {
         } else {
             outtake.setVelocity(0.0);
         }
+
+        if (outtake.getVelocity() == OUTTAKE_TARGET_TPS) {
+            gamepad1.rumble(1);
+        } else gamepad1.stopRumble();
 
         // 4. Turret (Direct Open-Loop)
         if (gamepad1.dpad_left) {

@@ -68,6 +68,9 @@ public class QualsAuton extends LinearOpMode {
         DcMotorEx outtake = hardwareMap.get(DcMotorEx.class, "outtake");
         outtake.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         outtake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        DcMotorEx intake = hardwareMap.get(DcMotorEx.class, "intake");
+        intake.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         outtake.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, OUTTAKE_PIDF);
         outtake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
@@ -93,6 +96,16 @@ public class QualsAuton extends LinearOpMode {
         Action spinUpOuttake = setVelocityAction(outtake, OUTTAKE_TARGET_TPS);
         Action stopOuttake = setVelocityAction(outtake, 0.0);
 
+        Action intakeOn = packet -> {
+            intake.setVelocity(1500); // Ticks/sec for 1620 RPM motor
+            return false;
+        };
+
+        Action intakeOff = packet -> {
+            intake.setVelocity(0);
+            return false;
+        };
+
         Action tipAndFeedSequence = new SequentialAction(
                 setServoOnce(servoStopper, SERVOSTOPPER_REST),
                 setServoOnce(servoKicker, SERVOKICKER_MAX),
@@ -104,12 +117,14 @@ public class QualsAuton extends LinearOpMode {
         Action autonRoutine = new SequentialAction(
                 new ParallelAction(
                         driveToScore,
-                        spinUpOuttake
+                        spinUpOuttake,
+                        intakeOn
                 ),
                 tipAndFeedSequence,
                 new ParallelAction(
                         driveToPark,
-                        stopOuttake
+                        stopOuttake,
+                        intakeOff
                 )
         );
 
