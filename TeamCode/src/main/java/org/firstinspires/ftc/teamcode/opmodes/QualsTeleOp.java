@@ -187,7 +187,7 @@ public class QualsTeleOp extends OpMode {
         // 6. Telemetry
         telemetry.addData("Outtake TPS (Tgt/Act): ", "%.0f / %.0f", OUTTAKE_TARGET_TPS, outtake.getVelocity());
         telemetry.addData("Intake TPS (Act): ", "%.0f", intake.getVelocity());
-        telemetry.addData("Ball Pusher (servoKicker): ", isKickerUp ? "UP (0.60)" : "REST (0.415)");
+        telemetry.addData("Ball Pusher (servoKicker): ", isKickerUp ? "UP (0.60)" : "REST (0.41)");
         telemetry.addData("Servo Kicker Position: ", servoKicker.getPosition());
         telemetry.addData("Servo Stopper Position: ", servoStopper.getPosition());
         telemetry.addData("ServoFlowerLeft Position: ", servoFlowerLeft.getPosition());
