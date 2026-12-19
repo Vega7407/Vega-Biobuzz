@@ -31,7 +31,7 @@ public class PIDtest extends OpMode {
     private static final double SERVOKICKER_MAX = 0.6; // Pushes ball up
     private static final double PUSH_HOLD_SEC = 2; // Time spent at UP before returning to REST
     private static final double SERVOSTOPPED_REST = 0;
-    private static final double SERVOSTOPPED_MAX = 1.5;
+    private static final double SERVOSTOPPED_MAX = 1;
 
     private static final double SERVOFLOWERLEFT_REST = 0;
     private static final double SERVOFLOWERLEFT_MAX = 1;
@@ -61,7 +61,7 @@ public class PIDtest extends OpMode {
 
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         outtake = hardwareMap.get(DcMotorEx.class, "outtake");
-        turret = hardwareMap.get(DcMotorEx.class, "turret");
+        turret = hardwareMap.get(DcMotorEx.class, "turret"); //turns thingy
 
         servoKicker = hardwareMap.get(ServoImplEx.class, "servoKicker");
         servoStopper = hardwareMap.get(ServoImplEx.class, "servoStopper");
@@ -141,21 +141,21 @@ public class PIDtest extends OpMode {
 
         // 4. Turret (Direct Open-Loop)
         if (gamepad1.dpad_left) {
-            turret.setPower(0.35);
+            turret.setPower(0.25);
         } else if (gamepad1.dpad_right) {
-            turret.setPower(-0.35);
+            turret.setPower(-0.25);
         } else {
             turret.setPower(0.0);
         }
 
         // 5. One-Shot Ball Pusher on servoKicker (Press Square / X to push up & auto-return)
-        boolean xPressed = gamepad1.x && !lastXButton;
-        lastXButton = gamepad1.b;
-
-        if (xPressed && !isKickerUp) {
-            servoKicker.setPosition(SERVOKICKER_MAX);
-            isKickerUp = true;
-            pusherTimer.reset();
+        if (gamepad1.x) {
+            if (isKickerUp) {
+                servoKicker.setPosition(SERVOKICKER_MAX);
+            } else if (!isKickerUp) {
+                servoKicker.setPosition(SERVOKICKER_REST);
+            }
+            isKickerUp = !isKickerUp;
         }
 
         if (isKickerUp && pusherTimer.seconds() > PUSH_HOLD_SEC) {
@@ -163,36 +163,39 @@ public class PIDtest extends OpMode {
             isKickerUp = false;
         }
 
-        boolean circlePressed = gamepad1.circle;
-
-        if (circlePressed && isFlowerUp) {
+        if (gamepad1.circle && isFlowerUp) {
             servoFlowerLeft.setPosition(SERVOFLOWERLEFT_REST);
             servoFlowerRight.setPosition(SERVOFLOWERRIGHT_REST);
         }
 
-        if (circlePressed && !isFlowerUp) {
+        if (gamepad1.circle && !isFlowerUp) {
             servoFlowerLeft.setPosition(SERVOFLOWERLEFT_MAX);
             servoFlowerRight.setPosition(SERVOFLOWERRIGHT_MAX);
         }
 
-        boolean squarePressed = gamepad1.a;
-
-        if (squarePressed && isStopperUp) {
-            servoStopper.setPosition(SERVOSTOPPED_REST);
-        }
-
-        if (squarePressed && !isStopperUp) {
-            servoStopper.setPosition(SERVOSTOPPED_MAX);
+        if (gamepad1.a) {
+            if (isStopperUp) {
+                servoStopper.setPosition(SERVOSTOPPED_REST);
+            } else {
+                servoStopper.setPosition(SERVOSTOPPED_MAX);
+            }
+            isStopperUp = !isStopperUp;
         }
 
 
 
         // 6. Telemetry
-        telemetry.addData("Outtake TPS (Tgt/Act)", "%.0f / %.0f", OUTTAKE_TARGET_TPS, outtake.getVelocity());
-        telemetry.addData("Intake TPS (Act)", "%.0f", intake.getVelocity());
-        telemetry.addData("Ball Pusher (servoKicker)", isKickerUp ? "UP (0.60)" : "REST (0.415)");
-        telemetry.addData("Servo 1 Position:", servoKicker.getPosition());
-        telemetry.addData("Servo 2 Position:", servoStopper.getPosition());
+        telemetry.addData("Outtake TPS (Tgt/Act): ", "%.0f / %.0f", OUTTAKE_TARGET_TPS, outtake.getVelocity());
+        telemetry.addData("Intake TPS (Act): ", "%.0f", intake.getVelocity());
+        telemetry.addData("Ball Pusher (servoKicker): ", isKickerUp ? "UP (0.60)" : "REST (0.415)");
+        telemetry.addData("Servo Kicker Position: ", servoKicker.getPosition());
+        telemetry.addData("Servo Stopper Position: ", servoStopper.getPosition());
+        telemetry.addData("ServoFlowerLeft Position: ", servoFlowerLeft.getPosition());
+        telemetry.addData("ServoFlowerRight Position: ", servoFlowerRight.getPosition());
+        telemetry.addData("Front Left: ", frontLeft.getPower());
+        telemetry.addData("Front Right: ", frontRight.getPower());
+        telemetry.addData("Back Left: ", backLeft.getPower());
+        telemetry.addData("Back Right: ", backRight.getPower());
 
         //telemetry.addData("Servo 3 Position:", servoFlowerLeft.getPosition());
         telemetry.update();
