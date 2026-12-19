@@ -30,8 +30,8 @@ public class QualsTeleOp extends OpMode {
     private static final double SERVOKICKER_REST = 0.41; // Buffered slightly off 0.41 hard stop
     private static final double SERVOKICKER_MAX = 0.6; // Pushes ball up
     private static final double PUSH_HOLD_SEC = 2; // Time spent at UP before returning to REST
-    private static final double SERVOSTOPPED_REST = 0;
-    private static final double SERVOSTOPPED_MAX = 1;
+    private static final double SERVOSTOPPED_REST = 0.2;
+    private static final double SERVOSTOPPED_MAX = 0.8;
 
     private static final double SERVOFLOWERLEFT_REST = 0;
     private static final double SERVOFLOWERLEFT_MAX = 1;
@@ -53,6 +53,8 @@ public class QualsTeleOp extends OpMode {
         for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
+
+        //
 
         frontLeft = hardwareMap.get(DcMotorEx.class, "frontLeft");
         backLeft = hardwareMap.get(DcMotorEx.class, "backLeft");
@@ -149,7 +151,7 @@ public class QualsTeleOp extends OpMode {
         }
 
         // 5. One-Shot Ball Pusher on servoKicker (Press Square / X to push up & auto-return)
-        if (gamepad1.x) {
+        if (gamepad1.bWasPressed()) {
             if (isKickerUp) {
                 servoKicker.setPosition(SERVOKICKER_MAX);
             } else if (!isKickerUp) {
@@ -158,22 +160,17 @@ public class QualsTeleOp extends OpMode {
             isKickerUp = !isKickerUp;
         }
 
-        if (isKickerUp && pusherTimer.seconds() > PUSH_HOLD_SEC) {
-            servoKicker.setPosition(SERVOKICKER_REST);
-            isKickerUp = false;
-        }
-
-        if (gamepad1.circle && isFlowerUp) {
+        if (gamepad1.yWasPressed() && isFlowerUp) {
             servoFlowerLeft.setPosition(SERVOFLOWERLEFT_REST);
             servoFlowerRight.setPosition(SERVOFLOWERRIGHT_REST);
         }
 
-        if (gamepad1.circle && !isFlowerUp) {
+        if (gamepad1.yWasPressed() && !isFlowerUp) {
             servoFlowerLeft.setPosition(SERVOFLOWERLEFT_MAX);
             servoFlowerRight.setPosition(SERVOFLOWERRIGHT_MAX);
         }
 
-        if (gamepad1.a) {
+        if (gamepad1.aWasPressed()) {
             if (isStopperUp) {
                 servoStopper.setPosition(SERVOSTOPPED_REST);
             } else {
